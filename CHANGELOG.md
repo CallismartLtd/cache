@@ -7,6 +7,12 @@
   directory on a local disk. Reads take about 4 µs and writes 4–6 µs. Damaged
   or truncated files never return wrong data: damaged entries read as misses
   and a damaged file is reset. See the README for the design and limits.
+## 1.0.1
+
+- The SQLite adapter no longer syncs the disk on every write
+  (`PRAGMA synchronous = NORMAL` with its WAL journal). Writes are about four
+  times faster. A power loss can lose the last few writes but cannot corrupt
+  the cache file.
 
 ## 1.0.0
 
