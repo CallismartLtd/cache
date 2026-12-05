@@ -40,4 +40,13 @@ final class SQLiteCacheAdapterTest extends AdapterContractTestCase {
 		$this->assertTrue( $this->cache->is_persistent() );
 		$this->assertSame( [ 'a' => 1 ], ( new SQLiteCacheAdapter( $this->dir ) )->get( 'kept' ) );
 	}
+
+	public function test_it_does_not_sync_the_disk_on_every_write() : void {
+		$this->assertTrue( $this->cache->is_active() );
+
+		$db = ( new \ReflectionProperty( SQLiteCacheAdapter::class, 'db' ) )->getValue( $this->cache );
+
+		$this->assertSame( 'wal', $db->querySingle( 'PRAGMA journal_mode' ) );
+		$this->assertSame( 1, $db->querySingle( 'PRAGMA synchronous' ), 'synchronous = NORMAL' );
+	}
 }

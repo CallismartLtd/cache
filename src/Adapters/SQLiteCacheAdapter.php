@@ -819,6 +819,12 @@ class SQLiteCacheAdapter implements CacheAdapterInterface {
 			$this->db->exec( 'PRAGMA mmap_size    = 268435456;' );
 			$this->db->exec( 'PRAGMA journal_mode = WAL;' );
 
+			// With WAL, NORMAL syncs the disk at checkpoints instead of on
+			// every commit. A power loss can drop the last writes but never
+			// corrupts the database, which is the right trade for a cache:
+			// writes are about four times faster than with the default FULL.
+			$this->db->exec( 'PRAGMA synchronous  = NORMAL;' );
+
 		} catch ( Exception $e ) {
 			\trigger_error( $e->getMessage(), \E_USER_NOTICE );
 
