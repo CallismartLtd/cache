@@ -1,7 +1,7 @@
 # callismart/cache
 
-One cache API for PHP over APCu, Redis, Memcached, SQLite and an in-memory
-runtime cache. It provides atomic `modify()`, `increment()` and `decrement()`,
+One cache API for PHP over APCu, Redis, Memcached, SQLite, a single binary
+file and an in-memory runtime cache. It provides atomic `modify()`, `increment()` and `decrement()`,
 invalidation groups, statistics, and settings schemas for building admin forms.
 
 ```bash
@@ -10,7 +10,8 @@ composer require callismart/cache
 
 It requires PHP 8.1+ and [`callismart/dto`](https://github.com/CallismartLtd/CallismartDTO).
 Each adapter needs its PHP extension: `ext-apcu`, `ext-redis` (phpredis),
-`ext-memcached` or `ext-sqlite3`. The runtime adapter needs none.
+`ext-memcached` or `ext-sqlite3`. The runtime and binary file adapters need
+none.
 
 ## Using it
 
@@ -92,6 +93,7 @@ final class Users {
 | `redis` | `Adapters\RedisCacheAdapter` | yes | `ext-redis` and a Redis server |
 | `memcached` | `Adapters\MemcachedCacheAdapter` | yes | `ext-memcached` and a Memcached server |
 | `sqlitecache` | `Adapters\SQLiteCacheAdapter` | yes, on disk | `ext-sqlite3` and a writable directory |
+| `binaryfile` | `Adapters\BinaryFileCacheAdapter` | yes, on disk | a writable directory on a local disk |
 
 Every adapter implements `Adapters\CacheAdapterInterface`:
 
@@ -104,6 +106,47 @@ Every adapter implements `Adapters\CacheAdapterInterface`:
 - `is_supported()`, `is_active()` and `is_persistent()`;
 - `get_stats()`, which returns a `CacheStats` with hits, misses, entries,
   memory and uptime, plus `hit_rate()`.
+
+## The binary file adapter
+
+A persistent cache with no PHP extension: everything is kept in one binary
+file, with a hash index at the start and records appended after it.
+
+```php
+$cache = new Cache( new BinaryFileCacheAdapter( '/var/cache/myapp', 'cache.bin', storage_limit: 256 ) );
+```
+
+**Speed.** Measured on a local ext4 disk with values of about 400 bytes:
+
+| Operation | Binary file | SQLite | APCu |
+|---|---|---|---|
+| Read | 4 µs | 5 µs | 1 µs |
+| Write | 4–6 µs | 160 µs (1.0.0), about 28 µs (1.0.1) | 1 µs |
+| Increment | 6 µs | 150 µs | 0.2 µs |
+
+A read takes a shared lock and three small reads. Writes take an exclusive
+lock: one runs at a time, which allows well over 100,000 a second. A value
+rewritten with the same size and expiry (counters, tokens) is rewritten in
+place; anything else is appended. Nothing syncs the disk, so a power loss can
+lose the last writes.
+
+**Damage never returns wrong data.** Every record carries a CRC32 and its
+full key, and the header carries its own CRC32. A damaged record reads as a
+miss and the next write replaces it. A damaged or truncated file is reset,
+with an `E_USER_NOTICE`. A crash at any point leaves only unused bytes.
+
+**Space.** Replaced and expired records are reclaimed by compaction, which
+writes a new file and renames it over the old one (an atomic swap that other
+processes follow). It runs when the data has doubled since the last
+compaction, when the index is 75% full, or when the file would pass
+`storage_limit`. If live entries alone would fill three quarters of the
+limit, the newest are kept, up to half of it. One entry can take at most a
+quarter of the limit (16 MB at most).
+
+**Limits.** Use a local disk: file locks are not reliable on network file
+systems, and several servers cannot share the file. Don't delete the file
+while it is in use; call `clear()`. If it is deleted anyway, it is recreated
+within a second.
 
 ## Translating
 

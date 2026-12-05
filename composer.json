@@ -1,6 +1,6 @@
 {
     "name": "callismart/cache",
-    "description": "PHP 8.1+ cache library: one API over APCu, Redis, Memcached, SQLite and an in-memory runtime cache, with atomic modify/increment, invalidation groups, statistics and settings schemas for admin forms.",
+    "description": "PHP 8.1+ cache library: one API over APCu, Redis, Memcached, SQLite, a single binary file and an in-memory runtime cache, with atomic modify/increment, invalidation groups, statistics and settings schemas for admin forms.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -9,6 +9,7 @@
         "redis",
         "memcached",
         "sqlite",
+        "file-cache",
         "invalidation"
     ],
     "homepage": "https://github.com/CallismartLtd/cache",

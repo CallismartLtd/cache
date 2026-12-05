@@ -3,7 +3,7 @@
  * Interface for cache adapters.
  *
  * Ensures a unified API for caching across different backends
- * (APCu, Redis, Memcached, SQLite and an in-memory runtime cache).
+ * (APCu, Redis, Memcached, SQLite, a binary file and an in-memory runtime cache).
  *
  * @author Callistus Nwachukwu
  * @package Callismart\Cache
