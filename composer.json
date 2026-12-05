@@ -1,0 +1,62 @@
+{
+    "name": "callismart/cache",
+    "description": "PHP 8.1+ cache library: one API over APCu, Redis, Memcached, SQLite and an in-memory runtime cache, with atomic modify/increment, invalidation groups, statistics and settings schemas for admin forms.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "cache",
+        "apcu",
+        "redis",
+        "memcached",
+        "sqlite",
+        "invalidation"
+    ],
+    "homepage": "https://github.com/CallismartLtd/cache",
+    "authors": [
+        {
+            "name": "Callistus Nwachukwu",
+            "email": "admin@callismart.com.ng"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/CallismartLtd/cache/issues",
+        "source": "https://github.com/CallismartLtd/cache"
+    },
+    "require": {
+        "php": ">=8.1",
+        "callismart/dto": "^1.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpunit/phpunit": "^10.5 || ^11 || ^12"
+    },
+    "suggest": {
+        "ext-apcu": "For the APCu adapter (shared memory on one server).",
+        "ext-redis": "For the Redis adapter (phpredis).",
+        "ext-memcached": "For the Memcached adapter.",
+        "ext-sqlite3": "For the SQLite adapter (a persistent cache on disk)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Callismart\\Cache\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Callismart\\Cache\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "cs:check": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
