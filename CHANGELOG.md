@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- The SQLite adapter no longer syncs the disk on every write
+  (`PRAGMA synchronous = NORMAL` with its WAL journal). Writes are about four
+  times faster. A power loss can lose the last few writes but cannot corrupt
+  the cache file.
+
 ## 1.0.0
 
 First release, extracted from Smart License Server's `SmartLicenseServer\Cache`
