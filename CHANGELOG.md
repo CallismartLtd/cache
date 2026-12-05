@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- New `binaryfile` adapter (`Adapters\BinaryFileCacheAdapter`): a persistent
+  cache in one binary file that needs no PHP extension, only a writable
+  directory on a local disk. Reads take about 4 µs and writes 4–6 µs. Damaged
+  or truncated files never return wrong data: damaged entries read as misses
+  and a damaged file is reset. See the README for the design and limits.
+
 ## 1.0.0
 
 First release, extracted from Smart License Server's `SmartLicenseServer\Cache`
